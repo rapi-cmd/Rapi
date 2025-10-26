@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Diretas!</title>
+    <style>
+    body {
+    background-color: #000; /* Latar belakang hitam khas terminal */
+    color: #00ff41; /* Teks hijau neon khas The Matrix */
+    font-family: 'Courier New', monospace; /* Font monospace */
+    margin: 0;
+    overflow: hidden; /* Sembunyikan scrollbar */
+}
+
+.terminal-container {
+    padding: 20px;
+    white-space: pre-wrap; /* Mempertahankan spasi dan baris baru */
+    font-size: 14px;
+    line-height: 1.2;
+}
+
+/* Efek kursor berkedip */
+.cursor {
+    animation: blink 1s step-end infinite;
+}
+
+@keyframes blink {
+    from, to { color: transparent; }
+    50% { color: #00ff41; }
+}
+    </style>
+
+</head>
+<body>
+    <div id="terminal" class="terminal-container">
+        </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+    const terminal = document.getElementById('terminal');
+    
+    // Skrip Hacking Palsu (Perintah dan Output)
+    const scriptLines = [
+        "Inisialisasi koneksi terenkripsi...",
+        "Koneksi aman: 192.168.1.100 --> 203.0.113.5",
+        "Menganalisis protokol keamanan...",
+        "STATUS: Firewall level 7 terdeteksi.",
+        "Menggunakan Metasploit. Exploiting CVE-2025-042.",
+        "Mencoba injeksi buffer overflow...",
+        "Kode injeksi berhasil 98%.",
+        "Akses shell didapatkan.",
+        "--- AKSES SISTEM INTI GRANTED ---",
+        "Mengunduh data rahasia: 'Proyek Valkyrie'...",
+        "==================================================",
+        "FILE: P_VALKYRIE_001.dat [34%]...",
+        "FILE: P_VALKYRIE_002.dat [58%]...",
+        "FILE: P_VALKYRIE_003.dat [81%]...",
+        "FILE: P_VALKYRIE_004.dat [100%]! Selesai.",
+        "Menyembunyikan jejak...",
+        "Menghapus log aktivitas sistem...",
+        "Sistem berhasil dikompromikan. Selamat! :)"
+    ];
+
+    let lineIndex = 0;
+    let charIndex = 0;
+
+    function typeLine() {
+        if (lineIndex < scriptLines.length) {
+            let currentLine = scriptLines[lineIndex];
+
+            if (charIndex < currentLine.length) {
+                // Tambahkan satu karakter
+                terminal.innerHTML += currentLine.charAt(charIndex);
+                charIndex++;
+                
+                // Atur kecepatan pengetikan
+                const speed = (lineIndex < 8) ? 50 : 20; // Lebih cepat di awal
+                setTimeout(typeLine, speed);
+            } else {
+                // Baris selesai, tambahkan baris baru
+                terminal.innerHTML += '<br>';
+                lineIndex++;
+                charIndex = 0;
+                
+                // Jeda sebelum baris berikutnya
+                const delay = (lineIndex === 8) ? 1500 : 500; // Jeda lebih lama di bagian penting
+                setTimeout(typeLine, delay);
+            }
+            
+            // Otomatis scroll ke bawah
+            terminal.scrollTop = terminal.scrollHeight;
+        } else {
+            // Selesai, tambahkan kursor berkedip
+            terminal.innerHTML += '<span class="cursor">_</span>';
+        }
+    }
+
+    // Mulai animasi
+    typeLine();
+});</script>
+</body>
+</html>
