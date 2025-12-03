@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Layout Seluler</title>
+    
+    <style>
+        /* Mengatur tampilan seperti aplikasi seluler */
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            transition:0.3s;
+            background-color: #e9e9e9;
+            height: 100%;
+            overflow: hidden; /* Mencegah scroll pada body */
+            body.dark { background:#121212; color:#eee; }
+            
+        }
+        
+        /* Kontainer Utama untuk simulasi layar HP */
+        #app-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 450px; /* Batasan lebar seperti layar HP */
+            height: 100vh; /* Tinggi penuh viewport */
+            margin: 0 auto;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* Header (Bagian Atas) */
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px;
+            background-color: #007bff;
+            color: white;
+            position: relative;
+        }
+
+        h1{
+            margin: 0;
+            font-size: 18px;
+            text-align: center;
+            
+        }
+
+        #tombol-pengaturan {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px; /* Simbol gear */
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* Konten Utama yang dapat di-scroll */
+        #konten-utama {
+            flex-grow: 1; /* Konten mengisi ruang di tengah */
+            overflow-y: auto; /* Mengizinkan scroll hanya pada konten */
+            padding: 20px;
+        }
+
+        /* Gaya untuk Konten Halaman */
+        .halaman {
+            padding: 0; /* Padding sudah ada di konten-utama */
+            min-height: 100%;
+            display: none; 
+        }
+
+        .halaman h2 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        /* Footer (Navigasi Bawah) */
+        #navigasi-bawah {
+            display: flex;
+            justify-content: space-around;
+            padding: 0px 0;
+            border-top: 1px solid #ddd;
+            background-color: red;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .tombol-nav {
+            flex: 1;
+            padding: 10px 5px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+        
+        .tombol-nav:hover, .tombol-nav.aktif {
+            color: #007bff;
+        }
+        // kalkulator 
+        .navbar { display:flex; justify-content:space-around; background:#007bff; padding:15px 0; color:white; font-size:1; }
+.navbar div { cursor:pointer; }
+.active { font-weight:bold; text-decoration:underline; }
+
+.container { padding:20px; }
+input { width:100%; padding:10px; font-size:16px; margin-top:10px; }
+button { width:100%; padding:12px; background:#007bff; color:white; font-size:18px; border:none; margin-top:10px; cursor:pointer; }
+button:hover { background:#005fcc; }
+
+.result { margin-top:15px; background:white; padding:15px; border-radius:8px; font-size:16px; line-height:1.5; }
+body.dark .result { background:#1e1e1e; color:#eee; }
+
+.calc-screen { background:#fff; padding:20px; border-radius:8px; text-align:right; font-size:32px; min-height:60px; }
+body.dark .calc-screen { background:#1e1e1e; color:#eee; }
+
+.calc-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:20px; }
+.btn { background:#e6e6e6; padding:20px; text-align:center; border-radius:8px; cursor:pointer; font-size:22px; }
+.btn-op { background:#ffcc00; }
+body.dark .btn { background:#333; color:#fff; }
+body.dark .btn-op { background:#ffcc00; color:#000; }
+
+.table { width:100%; border-collapse:collapse; margin-top:15px; }
+.table th, .table td { border:1px solid #ccc; padding:8px; text-align:center; }
+body.dark .table th, body.dark .table td { border-color:#555; }
+#btn{
+  Border 5px;
+  background: orange;
+  display:block;
+  border-radius:px;
+  width:100px;
+}
+#ip_cidr{
+  background:;
+  width:250px;
+  color:blue;
+  weight:bold;
+}
+.sidebar {
+    /* Posisi Tetap agar selalu terlihat saat scroll */
+    position: fixed; 
+    top: 0;
+    /* Atur lebar dan tinggi penuh */
+    width: 250px;
+    height: 100%; 
+    background-color: #2c3e50; /* Warna latar belakang gelap */
+    box-shadow: 2px 0 5px rgba(0,0,0,0.5);
+    z-index: 100; /* Pastikan di atas konten lain */
+    
+    /* PENTING: Sembunyikan sidebar di luar layar secara default */
+    transform: translateX(-100%); 
+    /* Tambahkan animasi transisi untuk gerakan halus */
+    transition: transform 0.3s ease-in-out;
+}
+
+/* Kelas yang Ditambahkan oleh JavaScript saat Aktif */
+.sidebar.active {
+    transform: translateX(0); /* Pindahkan ke posisi terlihat (0) */
+}
+
+/* Gaya Daftar Navigasi */
+.nav-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 60px; /* Jarak dari atas */
+}
+
+.nav-list li a {
+    display: block;
+    padding: 15px 20px;
+    text-decoration: none;
+    color: #ecf0f1; /* Warna teks terang */
+    border-bottom: 1px solid #34495e;
+}
+
+.nav-list li a:hover {
+    background-color: #34495e;
+}
+
+/* --- Gaya Tombol Toggle --- */
+.menu-button {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 101; /* Di atas sidebar */
+    padding: 10px 15px;
+    background-color: #e74c3c; /* Warna tombol */
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    line-height: 1;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.menu-button:hover {
+    background-color: #c0392b;
+}
+
+/* Gaya Konten Utama */
+.main-content {
+    padding: 20px;
+}
+#nama{
+  Border:5px;
+  color:blue;
+  weight:bold;
+  
+}
+#navigasi-bawah{
+  background:orange;
+  padding:-0px;
+  position: relative;
+  
+}
+  
+        .tombo-nav {
+            flex: 1;
+            padding: 1px 5px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            color: #666;
+            font-size: 20px;
+            transition: color 0.3s;
+            text-align: center;
+        }
+            .tombo-nav:hover, .tombo-nav.aktif {
+            color: blue;
+            background: transparent;
+            position:;
+        }
+#profil{
+  background: orange;
+  width:10px;
+  padding:2px;
+}
+#pril{
+  background:red;
+}
+ .navbar {
+            background-color: #333;
+            overflow: hidden;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+        }
+
+        /* Gaya Logo */
+        .nav-logo {
+            color: white;
+            font-size: 1.5em;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        /* Gaya Tautan Navigasi */
+        .nav-links {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+        }
+
+        .nav-links li a {
+            color: white;
+            text-decoration: none;
+            padding: 14px 16px;
+            display: block;
+        }
+
+        .nav-links li a:hover {
+            background-color: #575757;
+        }
+
+        /* Gaya Tombol Burger (Mobile) */
+        .nav-toggle {
+            display: none; /* Sembunyikan secara default di desktop */
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* ------------------------------------------------ */
+        /* MEDIA QUERY: Untuk Tampilan Layar Kecil (Mobile) */
+        /* ------------------------------------------------ */
+        @media screen and (max-width: 768px) {
+            .navbar {
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                /* Sembunyikan menu dan buat tata letak vertikal */
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                background-color: #444;
+            }
+            
+            .nav-links.active {
+                /* Tampilkan menu saat tombol burger diklik */
+                display: flex;
+            }
+
+            .nav-links li a {
+                padding: 10px 16px;
+                text-align: center;
+                border-top: 1px solid #555;
+            }
+
+            .nav-toggle {
+                /* Tampilkan tombol burger di mobile */
+                display: block;
+                order: 2; /* Posisikan di sebelah kanan */
+            }
+        } }
+        }
+   /* --- Gaya Sidebar (Navigasi Kiri) --- */
+.sidebar {
+    /* Posisi Tetap agar selalu terlihat saat scroll */
+    position: fixed; 
+    /* Atur lebar dan tinggi penuh */
+    width: 250px;
+    height: 100%; 
+    background-color: #333; /* Warna latar belakang gelap */
+    box-shadow: 2px 0 5px rgba(0,0,0,0.5);
+    z-index: 100; /* Pastikan di atas konten lain */
+    
+    /* PENTING: Sembunyikan sidebar di luar layar secara default */
+    transform: translateX(-100%); 
+    /* Tambahkan animasi transisi untuk gerakan halus */
+    transition: transform 0.3s ease-in-out;
+}
+
+/* Kelas yang Ditambahkan oleh JavaScript saat Aktif */
+.sidebar.active {
+    transform: translateX(0); /* Pindahkan ke posisi terlihat (0) */
+}
+
+/* Gaya Daftar Navigasi */
+.nav-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 60px; /* Jarak dari atas */
+}
+       
+    
+.nav-list li a {
+    display: block;
+    padding: 15px 20px;
+    text-decoration: none;
+    color: #ecf0f1; /* Warna teks terang */
+    border-bottom: 1px solid #34495e;
+}
+
+.nav-list li a:hover {
+    background-color: #333;
+}
+
+/* --- Gaya Tombol Toggle --- */
+.menu-button {
+    position: fixed;
+    top: 1px;
+    left: 1px;
+    z-index: 101; /* Di atas sidebar */
+    padding: 10px 15px;
+    background-color: #e74c3c; /* Warna tombol */
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 24px;
+    line-height: 1;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.menu-button:hover {
+    background-color: #333;
+}
+
+/* Gaya Konten Utama */
+.main-content {
+    padding: 20px;
+}
+.ho{
+  background:red;
+  text-align:center;
+  text-items: center;
+}
+    </style>
+</head>
+<body>
+  <div id="menu-toggle" class="menu-button" aria-expanded="false" aria-controls="sidebar">
+        &#9776; 
+    </div>
+
+    <nav id="sidebar" class="sidebar">
+        <ul class="nav-list">
+            <li><a href="oo.html">🏠 Beranda</a></li>
+            <li><a href="#">📚 Tentang Kami</a></li>
+            <li><a href="#">📞 Kontak</a></li>
+            <li><a href="#">⚙️ Pengaturan</a></li>
+        </ul>
+        
+    </nav>
+    
+    <div id="app-container">
+        <div id="header" <h1></h1>
+  
+        </div>
+
+        <div id="konten-utama">
+                      
+            <div id="halaman1" class="halaman" style="display: block;">
+                <div class="navbar">
+    <button id="btn"><div id="tab-ip" class="active" onclick="showTab('ip')">IP Address</div></button>
+  <button id="btn">  <div id="tab-calc" onclick="showTab('calc')">Calculator</div>
+   <button id="btn">
+    <div onclick="toggleDark()">Dark/Light</div></button>
+    
+    <div class="container" id="page-adv" style="display:none;">
+<h2>Advanced Tools</h2>
+<p>VLSM / Subnet otomatis / Export</p>
+<button onclick="showVLSM()">Hitung VLSM / Subnet Otomatis</button>
+<div class="result" id="adv-result"></div>
+</div>
+</div>
+
+<!-- IP CALCULATOR -->
+<div class="container" id="page-ip">
+<h2>IP Address + Subnet / Gateway / DNS</h2>
+<input type="text" id="ip_cidr" placeholder="Masukkan IP/Subnet (misal 192.168.1.25/24)">
+<button onclick="calculateCombined()">Hitung IP</button>
+<button onclick="generateHosts()">Setiap Host</button>
+<button onclick="copyHosts()">Copy Semua Host</button>
+
+<div class="result" id="combined-result"></div>
+<div class="result" id="host-table"></div>
+</div>
+
+<!-- CALCULATOR -->
+<div class="container" id="page-calc" style="display:none;">
+<h2>Kalkulator</h2>
+<div class="calc-screen" id="screen">0</div>
+<div class="calc-grid">
+    <div class="btn" onclick="press('7')">7</div>
+    <div class="btn" onclick="press('8')">8</div>
+    <div class="btn" onclick="press('9')">9</div>
+    <div class="btn btn-op" onclick="press('/')">÷</div>
+
+    <div class="btn" onclick="press('4')">4</div>
+    <div class="btn" onclick="press('5')">5</div>
+    <div class="btn" onclick="press('6')">6</div>
+    <div class="btn btn-op" onclick="press('*')">×</div>
+
+    <div class="btn" onclick="press('1')">1</div>
+    <div class="btn" onclick="press('2')">2</div>
+    <div class="btn" onclick="press('3')">3</div>
+    <div class="btn btn-op" onclick="press('-')">−</div>
+
+    <div class="btn btn-op" onclick="clearCalc()">C</div>
+    <div class="btn" onclick="press('0')">0</div>
+    <div class="btn btn-op" onclick="calculate()">=</div>
+    <div class="btn btn-op" onclick="press('+')">+</div>
+</div>
+</div>
+
+<!-- ADVANCED TOOLS -->
+<div class="container" id="page-adv" style="display:none;">
+<h2>Advanced Tools</h2>
+<p>VLSM / Subnet otomatis / Export</p>
+<button onclick="showVLSM()">Hitung VLSM / Subnet Otomatis</button>
+<div class="result" id="adv-result"></div>
+</div>
+<footer>
+
+</footer>
+                </p>
+            </div>
+
+            <div id="halaman2" class="halaman">
+              
+
+
+                   <h1>Bab 1 - Langkah langkah konfigurasi dasar Mikrotik </h1>
+ 
+         <h3>  1.1 Pengertian Komunikasi</h3><p> Secara etimologis, Komunikasi terjemahan dari Bahasa Inggris Communication berasal dari Bahasa Latin Communis yang artinya sama. Mengadakan komunikasi artinya mengadakan “kesamaan” dengan orang lain. Komunikasi pada hakikatnya adalah membuat komunikan (orang yang menerima pesan) dengan komunikator (orang yang memberi pesan) sama-sama atau sesuai (turned) untuk suatu pesan.</p>
+<h3> 1.2 Fungsi Komunikasi</h3>
+<h5> Fungsi komunikasi menurut Harol D. Lasswell adalah sebagai berikut: </h5>
+1. The surveillance of the environment, Fungsi komunikasi adalah untuk mengumpulkan dan menyebarkan informasi mengenai kejadian dalam suatu
+<h3>1.3 Tujuan Komunikasi</h3> Selanjutnya tujuan dari komunikasi yang dikemukakan oleh Dan B. 
+Curtis dalam buku Komunikasi Bisnis Profesional sebagai berikut: 
+1. Memberikan informasi, kepada para klien, kolega, bawahan dan penyelia (supervisor) 2. Menolong orang lain, memberikan nasihat kepada orang lain, ataupun berusaha memotivasi orang lain dalam mencapai tujuan. 
+3. Menyelesaikan masalah dan membuat keputusan 4. Mengevaluasi perilaku secara efektif
+
+        <h1> Bab 1 – Pengertian, Tujuan, Fungsi & Komponen Komunikasi </h1>
+ 
+         <h3>  1.1 Pengertian Komunikasi</h3><p> Secara etimologis, Komunikasi terjemahan dari Bahasa Inggris Communication berasal dari Bahasa Latin Communis yang artinya sama. Mengadakan komunikasi artinya mengadakan “kesamaan” dengan orang lain. Komunikasi pada hakikatnya adalah membuat komunikan (orang yang menerima pesan) dengan komunikator (orang yang memberi pesan) sama-sama atau sesuai (turned) untuk suatu pesan.</p>
+<h3> 1.2 Fungsi Komunikasi</h3>
+<h5> Fungsi komunikasi menurut Harol D. Lasswell adalah sebagai berikut: </h5>
+1. The surveillance of the environment, Fungsi komunikasi adalah untuk mengumpulkan dan menyebarkan informasi mengenai kejadian dalam suatu
+<h3>1.3 Tujuan Komunikasi</h3> Selanjutnya tujuan dari komunikasi yang dikemukakan oleh Dan B. 
+Curtis dalam buku Komunikasi Bisnis Profesional sebagai berikut: 
+1. Memberikan informasi, kepada para klien, kolega, bawahan dan penyelia (supervisor) 2. Menolong orang lain, memberikan nasihat kepada orang lain, ataupun berusaha memotivasi orang lain dalam mencapai tujuan. 
+3. Menyelesaikan masalah dan membuat keputusan 4. Mengevaluasi perilaku secara efektif
+  
+
+<h1> Bab 1 – Pengertian, Tujuan, Fungsi & Komponen Komunikasi </h1>
+ 
+         <h3>  1.1 Pengertian Komunikasi</h3><p> Secara etimologis, Komunikasi terjemahan dari Bahasa Inggris Communication berasal dari Bahasa Latin Communis yang artinya sama. Mengadakan komunikasi artinya mengadakan “kesamaan” dengan orang lain. Komunikasi pada hakikatnya adalah membuat komunikan (orang yang menerima pesan) dengan komunikator (orang yang memberi pesan) sama-sama atau sesuai (turned) untuk suatu pesan.</p>
+<h3> 1.2 Fungsi Komunikasi</h3>
+<h5> Fungsi komunikasi menurut Harol D. Lasswell adalah sebagai berikut: </h5>
+1. The surveillance of the environment, Fungsi komunikasi adalah untuk mengumpulkan dan menyebarkan informasi mengenai kejadian dalam suatu
+<h3>1.3 Tujuan Komunikasi</h3> Selanjutnya tujuan dari komunikasi yang dikemukakan oleh Dan B. 
+Curtis dalam buku Komunikasi Bisnis Profesional sebagai berikut: 
+1. Memberikan informasi, kepada para klien, kolega, bawahan dan penyelia (supervisor) 2. Menolong orang lain, memberikan nasihat kepada orang lain, ataupun berusaha memotivasi orang lain dalam mencapai tujuan. 
+3. Menyelesaikan masalah dan membuat keputusan 4. Mengevaluasi perilaku secara efektif
+            </div>
+
+            <div id="halaman3" class="halaman">
+             <!--  //profil pengguna  -->
+                 <link rel="stylesheet" href="KartuCard.css"> <div class="container">
+        <div class="card">
+            <!-- user picture in svg -->
+            <?xml version="1.0" encoding="utf-8"?>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="240" height="240">
+  <linearGradient id="57x9VResF02c1zXeKKCeoa" x1="20.766" x2="25.05" y1="30.008" y2="44.746" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#33bef0" />
+    <stop offset="1" stop-color="#0a85d9" />
+  </linearGradient>
+  <path fill="url(#57x9VResF02c1zXeKKCeoa)" d="M24,30.571c-8.837,0-16,4.921-16,10.286V42c0,1.105,0.895,2,2,2h28c1.105,0,2-0.895,2-2v-1.143C40,35.492,32.837,30.571,24,30.571z" />
+  <path fill="#d6a121" d="M29,32c0,1.897-2,4-5,4s-5-2.103-5-4c0-2.637,0-7.035,0-7.035h10C29,24.965,29,29.363,29,32z" />
+  <linearGradient id="57x9VResF02c1zXeKKCeob" x1="32.917" x2="34.251" y1="20" y2="20" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#c48f0c" />
+    <stop offset=".251" stop-color="#d19b16" />
+    <stop offset=".619" stop-color="#dca51f" />
+    <stop offset="1" stop-color="#e0a922" />
+  </linearGradient>
+  <path fill="url(#57x9VResF02c1zXeKKCeob)" d="M32.916,18h-0.527v4h0.703c0.515,0,0.954-0.312,1.041-0.74l0.344-1.703C34.642,18.743,33.897,18,32.916,18z" />
+  <linearGradient id="57x9VResF02c1zXeKKCeoc" x1="-615.083" x2="-613.749" y1="20" y2="20" gradientTransform="matrix(-1 0 0 1 -600 0)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#c48f0c" />
+    <stop offset=".251" stop-color="#d19b16" />
+    <stop offset=".619" stop-color="#dca51f" />
+    <stop offset="1" stop-color="#e0a922" />
+  </linearGradient>
+  <path fill="url(#57x9VResF02c1zXeKKCeoc)" d="M15.084,18h0.527v4h-0.703c-0.515,0-0.954-0.312-1.041-0.74l-0.344-1.703C13.358,18.743,14.103,18,15.084,18z" />
+  <radialGradient id="57x9VResF02c1zXeKKCeod" cx="24" cy="-9.669" r="12.224" gradientTransform="translate(2.84 27.224) scale(.8816)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#ffcf54" />
+    <stop offset=".261" stop-color="#fdcb4d" />
+    <stop offset=".639" stop-color="#f7c13a" />
+    <stop offset="1" stop-color="#f0b421" />
+  </radialGradient>
+  <path fill="url(#57x9VResF02c1zXeKKCeod)" d="M24,6.4c-4.441,0-9,0.675-9,10.275c0,0.768,0,5.877,0,6.698C15,26.8,20.4,31,24,31s9-4.2,9-7.627c0-0.821,0-5.929,0-6.698C33,7.075,28.441,6.4,24,6.4z" />
+  <radialGradient id="57x9VResF02c1zXeKKCeoe" cx="14.297" cy="-23.322" r="28.915" gradientTransform="translate(2.84 27.224) scale(.8816)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#c26715" />
+    <stop offset=".508" stop-color="#b85515" />
+    <stop offset="1" stop-color="#ad3f16" />
+  </radialGradient>
+  <path fill="url(#57x9VResF02c1zXeKKCeoe)" d="M24,5.545c-4.354,0-5,1.636-5,1.636c-1.77,0.261-5,2.854-5,5.818c0,1.654,0.265,2.876,1,7c0.545-6.545,2.249-9,4-9c1.267,0,2.273,1,5,1c2.303,0,2.875-1,5-1c3,0,4,7.968,4,9c0.601-3.01,1-5.555,1-7C34,9.57,30.209,5.545,24,5.545z" />
+  <radialGradient id="57x9VResF02c1zXeKKCeof" cx="21.937" cy="-21.386" r="33.398" gradientTransform="matrix(.8431 0 0 .8816 4.07 27.224)" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#c26715" />
+    <stop offset=".508" stop-color="#b85515" />
+    <stop offset="1" stop-color="#ad3f16" />
+  </radialGradient>
+  <path fill="url(#57x9VResF02c1zXeKKCeof)" d="M24.219,5c-4.164,0-5.216,2.182-5.216,2.182c-0.042,1.159,0.522,2.182,0.522,2.182S20.285,11,24.625,11C27.245,11,31,9.365,31,5C31,5,30.157,5,24.219,5z" />
+</svg>
+            <!-- // user picture in svg -->
+            <h3></h3>
+            <p>Nama : <input type="text" placeholder="Nama Anda"></p>
+           
+            <p>Kelas : <input type="text" placeholder="kelas"></p>
+            <div class="btns">
+                <a href="">Followers</a>
+                <a href="">Following</a>
+            </div>
+        </div>
+    </div>
+        
+
+            </div>
+            
+            <div id="halaman-pengaturan" class="halaman">
+                <h2>⚙️ Pengaturan Aplikasi</h2>
+                <p>Di sini Anda dapat menyesuaikan preferensi, notifikasi, atau mengelola akun.</p>
+                <button onclick="tutupPengaturan()" style="margin-top: 20px; padding: 10px; background-color: #dc3545; color: white; border: none; border-radius: 5px; cursor: pointer;">Tutup Pengaturan</button>
+            </div>
+
+        </div>
+
+        <div id="navigasi-bawah" display="fixed" position:>
+            <button id="prfil"class="tombol-nav aktif" onclick="tampilkanHalaman('halaman1', this)">Beranda</button>
+            <button id="nama"class="tombo-nav" onclick="tampilkanHalaman('halaman2', this)">Data</button>
+            <button id="profil"class="tombol-nav" onclick="tampilkanHalaman('halaman3', this)">Profil</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Fungsi untuk menampilkan halaman utama yang diklik (di navigasi bawah)
+        function tampilkanHalaman(idHalaman, tombolDiklik) {
+            // Sembunyikan semua halaman
+            const semuaHalaman = document.querySelectorAll('.halaman');
+            semuaHalaman.forEach(halaman => {
+                halaman.style.display = 'none';
+            });
+            
+            // Tampilkan halaman yang diminta
+            const halamanAktif = document.getElementById(idHalaman);
+            if (halamanAktif) {
+                halamanAktif.style.display = 'block';
+            }
+            
+            // Nonaktifkan semua tombol navigasi dan aktifkan tombol yang diklik
+            const semuaTombolNav = document.querySelectorAll('.tombol-nav');
+            semuaTombolNav.forEach(tombol => {
+                tombol.classList.remove('aktif');
+            });
+            tombolDiklik.classList.add('aktif');
+        }
+
+        // Fungsi khusus untuk Tombol Pengaturan (di Header)
+        function tampilkanPengaturan() {
+            // Nonaktifkan semua tombol navigasi bawah
+            const semuaTombolNav = document.querySelectorAll('.tombol-nav');
+            semuaTombolNav.forEach(tombol => {
+                tombol.classList.remove('aktif');
+            });
+
+            // Sembunyikan semua halaman utama dan tampilkan halaman pengaturan
+            const semuaHalaman = document.querySelectorAll('.halaman');
+            semuaHalaman.forEach(halaman => {
+                halaman.style.display = 'none';
+            });
+            
+            document.getElementById('halaman-pengaturan').style.display = 'block';
+        }
+
+        // Fungsi untuk menutup pengaturan dan kembali ke halaman beranda
+        function tutupPengaturan() {
+            // Tampilkan kembali Halaman 1 (Beranda)
+            tampilkanHalaman('halaman1', document.querySelector('#navigasi-bawah .tombol-nav:first-child'));
+        }
+    </script>
+// kalkulator 
+   
+<script>
+/* TAB */
+function showTab(tab){
+    document.getElementById("page-ip").style.display = tab==='ip'?'block':'none';
+    document.getElementById("page-calc").style.display = tab==='calc'?'block':'none';
+    document.getElementById("page-adv").style.display = tab==='adv'?'block':'none';
+    document.getElementById("tab-ip").classList.toggle("active", tab==='ip');
+    document.getElementById("tab-calc").classList.toggle("active", tab==='calc');
+    
+}
+
+/* DARK MODE */
+function toggleDark(){ document.body.classList.toggle("dark"); }
+
+/* CALCULATOR */
+let expr="";
+function press(v){ if(expr==="0") expr=""; expr+=v; document.getElementById("screen").innerText=expr; }
+function clearCalc(){ expr=""; document.getElementById("screen").innerText="0"; }
+function calculate(){ try{ const r=eval(expr); document.getElementById("screen").innerText=r; expr=String(r); }catch{ document.getElementById("screen").innerText="Error"; expr=""; } }
+
+/* IP FUNCTIONS */
+function toBinary(ip){ return ip.split('.').map(x=>("00000000"+parseInt(x).toString(2)).slice(-8)).join('.'); }
+function ipToInt(ip){ const p=ip.split('.').map(Number); return (p[0]<<24)|(p[1]<<16)|(p[2]<<8)|p[3]; }
+function intToIP(num){ return [(num>>24)&255,(num>>16)&255,(num>>8)&255,num&255].join('.'); }
+
+/* CALCULATE COMBINED IP/CIDR */
+function calculateCombined(){
+    const input = document.getElementById("ip_cidr").value.trim();
+    const out = document.getElementById("combined-result");
+    const [ip, maskStr] = input.split("/");
+    const mask = maskStr ? parseInt(maskStr) : 24;
+
+    try {
+        const ipInt = ipToInt(ip);
+        const maskInt = 0xffffffff << (32-mask);
+        const network = ipInt & maskInt;
+        const broadcast = network | (~maskInt>>>0);
+        const firstHost = network+1;
+        const lastHost = broadcast-1;
+        const total = Math.pow(2,32-mask)-2;
+
+        out.innerHTML=`
+<b>IP:</b> ${ip}/${mask}<br>
+<b>Network:</b> ${intToIP(network)}<br>
+<b>Broadcast:</b> ${intToIP(broadcast)}<br>
+<b>First Host:</b> ${intToIP(firstHost)}<br>
+<b>Last Host:</b> ${intToIP(lastHost)}<br>
+<b>Gateway:</b> ${intToIP(firstHost)}<br>
+<b>Total Host:</b> ${total}<br>
+<b>DNS Default:</b> 8.8.8.8 / 8.8.4.4 / 1.1.1.1
+        `;
+    } catch { out.innerHTML="<span style='color:red;'>Format IP/Subnet tidak valid!</span>"; }
+}
+
+/* GENERATE HOST TABLE */
+let hostList = [];
+function generateHosts(){
+    hostList=[];
+    const input = document.getElementById("ip_cidr").value.trim();
+    const [ip, maskStr] = input.split("/");
+    const mask = maskStr ? parseInt(maskStr) : 24;
+    const out = document.getElementById("host-table");
+    const ipInt = ipToInt(ip);
+    const maskInt = 0xffffffff << (32-mask);
+    const network = ipInt & maskInt;
+    const broadcast = network | (~maskInt>>>0);
+    const firstHost = network+1;
+    const lastHost = broadcast-1;
+
+    let html = `<table class="table"><tr><th>No</th><th>Host IP</th></tr>`;
+    let count=1;
+    for(let i=firstHost;i<=lastHost;i++){
+        html += `<tr><td>${count}</td><td>${intToIP(i)}</td></tr>`;
+        hostList.push(intToIP(i));
+        count++;
+        if(count>1000){ html += `<tr><td colspan="2">Terlalu banyak host, dipotong...</td></tr>`; break; }
+    }
+    html += `</table>`;
+    out.innerHTML=html;
+}
+
+/* COPY HOST LIST */
+function copyHosts(){
+    if(hostList.length===0){ alert("Generate host dulu!"); return; }
+    navigator.clipboard.writeText(hostList.join("\n")).then(()=>alert("Copied to clipboard!"));
+}
+
+/* ADVANCED TOOLS */
+function showVLSM(){
+    const out=document.getElementById("adv-result");
+    out.innerHTML=`<b>VLSM / Subnet otomatis</b><br>
+Demo: input host per subnet belum diimplementasikan di versi HTML sederhana.<br>
+Fitur lengkap bisa ditambahkan dengan table dinamis + export PDF/TXT.`;
+}
+<!-- daftar tugas---->
+
+</script>
+<script>  
+      document.addEventListener('DOMContentLoaded', function() {
+    // 1. Ambil elemen tombol dan sidebar dari HTML
+    const toggleButton = document.getElementById('menu-toggle');
+    const sidebar = document.getElementById('sidebar');
+
+    // 2. Tambahkan event listener untuk mendengarkan klik pada tombol
+    toggleButton.addEventListener('click', function() {
+        // 3. Toggle (Tambahkan/Hapus) kelas 'active' pada elemen sidebar
+        // Jika kelas 'active' ada, ia akan dihapus (menyembunyikan menu).
+        // Jika kelas 'active' tidak ada, ia akan ditambahkan (menampilkan menu).
+        sidebar.classList.toggle('active');
+
+        // Opsional: Memperbarui atribut ARIA untuk Aksesibilitas (screen readers)
+        const isExpanded = sidebar.classList.contains('active');
+        toggleButton.setAttribute('aria-expanded', isExpanded);
+    });
+});
+    </script>
+    
+</body>
+</html>
